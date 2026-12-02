@@ -1,3 +1,13 @@
+(Status report 6 from check in #6)
+This week resulted in a fair bit of struggle in terms of getting the board 
+to reconnect with my laptop. I wanted to spend more time on it, but spent 
+a lot of time with family over Thanksgiving break. In the coming week I 
+intend to spend more time on it, as well as move the AI to the board, hook 
+up my camera to it, and hopefully hook up a button for activation. It is 
+also worth mentioning that last week I had to add other dice to the project 
+to give the AI something to compare against so it could determine the 
+difference between dice types.
+
 (Status report 5 from check in 5)
 Haven't had the most amount of time to complete the project over the last 
 few weeks, but have put several hours over the last few days trying to 
