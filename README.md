@@ -13,3 +13,5 @@ This project will involve using an Oz64 dev board along with a camera to run an 
 Check in #5 (11-23-26): Haven't had the most amount of time to complete the project over the last few weeks, but have put several hours over the course of the last few days trying to finish up proper model training. The model is now in a state of working 95% of the time with proper lighting. Camera now detects dice and usually does not recognize other objects as dice. Most recent data set trained the model with roughly 8600 images. (See link in dataset_link.md for most recent dataset.)
 
 Check in #6 (12-1-26): This week I spent most of the time spent on this project trying to get the board to cooperate with the laptop. I plan on debugging this issue in the coming week so I can wrap up the project.
+
+Check in #7 (12-8-26): Project now has working python code with an active host location to show camera feed via browser. Currently having an issue with the board not detecting camera input. Camera is connected to board through USB.
