@@ -1,3 +1,11 @@
+(Status report 7 from check in #7)
+The project now has working python code that directs the camera feed to a 
+browser running locally to show what the AI is detecting. However, the board 
+has been having issues detecting the camera. These issues will need to be 
+debugged and fixed by the final deadline. I know the camera works, as it 
+acts just fine as a video source when running the model on the laptop 
+instead of the board, so more research into the issue is required.
+
 (Status report 6 from check in #6)
 This week resulted in a fair bit of struggle in terms of getting the board 
 to reconnect with my laptop. I wanted to spend more time on it, but spent 
