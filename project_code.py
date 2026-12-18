@@ -13,10 +13,10 @@ from ultralytics import YOLO
 MODEL_PATH = Path(__file__).resolve().with_name("best.pt")
 
 CAMERA_INDEX = 0
-FRAME_WIDTH = 640
-FRAME_HEIGHT = 480
-TARGET_FPS = 15
-JPEG_QUALITY = 80
+FRAME_WIDTH = 320
+FRAME_HEIGHT = 240
+TARGET_FPS = 10
+JPEG_QUALITY = 70
 
 WINDOW_NAME = "Oz64 Dice Detection"
 ENABLE_WINDOW = True
@@ -30,7 +30,7 @@ DETECT_INTERVAL = 0.10
 BUTTON_GPIO = 466
 BUTTON_ACTIVE_LOW = True
 DEBOUNCE_SECONDS = 0.25
-START_ON = False
+START_ON = True
 
 HTTP_HOST = "0.0.0.0"
 HTTP_PORT = 8000
@@ -38,7 +38,13 @@ HTTP_PORT = 8000
 stop_event = threading.Event()
 enabled = threading.Event()
 state_lock = threading.Lock()
-state = {"frame": None, "detections": [], "display": None, "jpeg": b""}
+state = {
+    "frame": None,
+    "detections": [],
+    "display": None,
+    "jpeg": b"",
+    "viewers": 0,
+}
 
 cv2.setNumThreads(1)
 
@@ -65,11 +71,30 @@ def encode_jpeg(img):
     return buf.tobytes() if ok else b""
 
 
-def set_display(img):
+def publish_jpeg(img):
+    """Encode for the HTTP stream only while at least one viewer is connected."""
     jpeg = encode_jpeg(img)
     with state_lock:
+        if state["viewers"]:
+            state["jpeg"] = jpeg
+
+
+def set_display(img):
+    with state_lock:
         state["display"] = img
-        state["jpeg"] = jpeg
+        viewers = state["viewers"]
+
+    if viewers:
+        publish_jpeg(img)
+
+
+def refresh_jpeg():
+    """Encode the current display once, e.g. when a stream client connects."""
+    with state_lock:
+        img = state["display"]
+
+    if img is not None:
+        publish_jpeg(img)
 
 
 def get_jpeg():
@@ -220,6 +245,7 @@ def inference_loop(model):
             continue
 
         try:
+            started = time.monotonic()
             results = model.predict(
                 frame,
                 imgsz=IMGSZ,
@@ -228,6 +254,7 @@ def inference_loop(model):
                 max_det=MAX_DET,
                 verbose=False,
             )
+            elapsed = time.monotonic() - started
         except Exception as exc:
             print(f"[infer] {exc}", flush=True)
             time.sleep(0.50)
@@ -247,6 +274,8 @@ def inference_loop(model):
 
         with state_lock:
             state["detections"] = detections if enabled.is_set() else []
+
+        print(f"[infer] {elapsed:.2f}s boxes={len(detections)}", flush=True)
 
         if DETECT_INTERVAL:
             time.sleep(DETECT_INTERVAL)
@@ -295,13 +324,16 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/stream":
-            self.send_response(200)
-            self.send_header(
-                "Content-Type", "multipart/x-mixed-replace; boundary=frame"
-            )
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
+            with state_lock:
+                state["viewers"] += 1
             try:
+                self.send_response(200)
+                self.send_header(
+                    "Content-Type", "multipart/x-mixed-replace; boundary=frame"
+                )
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                refresh_jpeg()
                 while not stop_event.is_set():
                     data = get_jpeg()
                     if data:
@@ -315,6 +347,9 @@ class Handler(BaseHTTPRequestHandler):
                     time.sleep(1.0 / TARGET_FPS)
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 pass
+            finally:
+                with state_lock:
+                    state["viewers"] -= 1
             return
 
         self.send_error(404)
