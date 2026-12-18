@@ -1,3 +1,11 @@
+(Status report 8 from final check in)
+The camera now works properly after some alterations to the permissions on 
+the board. The code had to be altered in order to detect the dice at a 
+quicker speed (typically detects and places boxes on screen in about 8 
+seconds. The feed isn't the clearest, but it is the best I could get it to 
+before the deadline. I spent a fair bit of time trying to get the physical 
+button to work, but it now turns the camera on and off.
+
 (Status report 7 from check in #7)
 The project now has working python code that directs the camera feed to a 
 browser running locally to show what the AI is detecting. However, the board 
