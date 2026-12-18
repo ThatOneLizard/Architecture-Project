@@ -15,3 +15,5 @@ Check in #5 (11-23-26): Haven't had the most amount of time to complete the proj
 Check in #6 (12-1-26): This week I spent most of the time spent on this project trying to get the board to cooperate with the laptop. I plan on debugging this issue in the coming week so I can wrap up the project.
 
 Check in #7 (12-8-26): Project now has working python code with an active host location to show camera feed via browser. Currently having an issue with the board not detecting camera input. Camera is connected to board through USB.
+
+Check in #8 (12-17-26): Settings on the board had to be changed in order to view the camera. Once camera was visible, code had to be altered to increase detection speed (it was running very slow). Button was hooked up and debugged to get it working.
